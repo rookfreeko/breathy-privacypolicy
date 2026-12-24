@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breathly — Science-Backed Minimal Breathing Timer</title>
+  <meta name="description" content="Breathly is a minimal, calming iOS & Android breathing app built for daily stress relief, deeper sleep, sharper focus, and mindful habit-building." />
+  <meta name="theme-color" content="#05161E" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              950: '#05161E',
+              900: '#092632',
+              800: '#0E3B49',
+              700: '#145163',
+            },
+            aqua: {
+              300: '#9BF6FF',
+              400: '#5CE1E6',
+              500: '#32C5D2',
+            },
+            pearl: '#F0F7F9',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Atmospheric Ocean-Teal Background & Luminous Frosted-Glass Tokens */
+    body {
+      background-color: #05161E;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(92, 225, 230, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(155, 246, 255, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 50% 80%, rgba(14, 59, 73, 0.65) 0%, transparent 60%),
+        linear-gradient(160deg, #05161E 0%, #092632 48%, #0E3B49 100%);
+      background-attachment: fixed;
+      color: #F0F7F9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(14, 59, 73, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(155, 246, 255, 0.14);
+      box-shadow: 0 12px 40px -12px rgba(2, 12, 18, 0.65);
+    }
+
+    .glass-strong {
+      background: rgba(9, 38, 50, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(155, 246, 255, 0.18);
+      box-shadow: 0 18px 50px -14px rgba(2, 12, 18, 0.75);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.07) 0%, rgba(14, 59, 73, 0.25) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(155, 246, 255, 0.14);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(92, 225, 230, 0.38);
+      box-shadow: 0 16px 40px -12px rgba(92, 225, 230, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* Highlighted Developer Placeholder Tag */
+    .dev-placeholder {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      color: #FDE68A;
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.4rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      white-space: nowrap;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05161E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(92, 225, 230, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(92, 225, 230, 0.48);
+    }
+
+    /* Print Styling for Legal Pages */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      header, footer, .no-print {
+        display: none !important;
+      }
+      .glass, .glass-strong, .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        color: #111827 !important;
+      }
+      .text-pearl, .text-slate-200, .text-slate-300, .text-aqua-300, .text-aqua-400 {
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-aqua-400/30 selection:text-aqua-300">
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-strong rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm text-pearl border border-aqua-400/40 shadow-2xl">
+      <svg class="w-4 h-4 text-aqua-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Sticky Frosted-Glass Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-strong border-b border-aqua-300/15 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo -->
+        <a href="#home" onclick="navigateTo('home')" class="flex items-center gap-3 group focus:outline-none">
+          <!-- Custom Luminous Frosted-Glass Lotus SVG Icon -->
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-ocean-700 via-ocean-900 to-ocean-950 p-1.5 border border-aqua-300/30 shadow-lg shadow-aqua-400/15 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="lotusGrad1" x1="32" y1="8" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#9BF6FF" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#5CE1E6" stop-opacity="0.35" />
+                </linearGradient>
+                <linearGradient id="lotusGrad2" x1="12" y1="24" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5CE1E6" stop-opacity="0.8" />
+                  <stop offset="100%" stop-color="#0E3B49" stop-opacity="0.4" />
+                </linearGradient>
+              </defs>
+              <!-- Outer Petals -->
+              <path d="M32 52C18 52 8 42 8 30C16 30 25 36 32 52Z" fill="url(#lotusGrad2)" stroke="#9BF6FF" stroke-opacity="0.45" stroke-width="1.2" />
+              <path d="M32 52C46 52 56 42 56 30C48 30 39 36 32 52Z" fill="url(#lotusGrad2)" stroke="#9BF6FF" stroke-opacity="0.45" stroke-width="1.2" />
+              <!-- Mid Petals -->
+              <path d="M32 52C20 46 15 32 19 18C26 23 31 35 32 52Z" fill="url(#lotusGrad1)" fill-opacity="0.65" stroke="#9BF6FF" stroke-opacity="0.6" stroke-width="1.2" />
+              <path d="M32 52C44 46 49 32 45 18C38 23 33 35 32 52Z" fill="url(#lotusGrad1)" fill-opacity="0.65" stroke="#9BF6FF" stroke-opacity="0.6" stroke-width="1.2" />
+              <!-- Center Luminous Petal -->
+              <path d="M32 10C25 22 24 38 32 52C40 38 39 22 32 10Z" fill="url(#lotusGrad1)" stroke="#F0F7F9" stroke-opacity="0.85" stroke-width="1.4" />
+              <circle cx="32" cy="34" r="3" fill="#F0F7F9" fill-opacity="0.9" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-pearl block leading-none">Breathly</span>
+            <span class="text-[11px] text-aqua-300/80 tracking-wide">Science-Backed Breathwork</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Primary Navigation">
+          <a href="#features" onclick="navigateTo('home', 'features')" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-aqua-300 hover:bg-white/5 transition-colors">Features</a>
+          <a href="#techniques" onclick="navigateTo('home', 'techniques')" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-aqua-300 hover:bg-white/5 transition-colors">13 Techniques</a>
+          <a href="#pricing" onclick="navigateTo('home', 'pricing')" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-aqua-300 hover:bg-white/5 transition-colors">Pro &amp; Free</a>
+          <div class="w-px h-5 bg-aqua-300/20 mx-1"></div>
+          <a href="#privacy" onclick="navigateTo('privacy')" id="nav-privacy" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-aqua-300 hover:bg-white/5 transition-colors">Privacy Policy</a>
+          <a href="#terms" onclick="navigateTo('terms')" id="nav-terms" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-aqua-300 hover:bg-white/5 transition-colors">Terms</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl glass text-pearl hover:text-aqua-300 focus:outline-none">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-aqua-300/15 bg-ocean-950/95 backdrop-blur-xl px-4 py-3 space-y-1">
+      <a href="#home" onclick="navigateTo('home'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-pearl hover:bg-white/10">Overview</a>
+      <a href="#features" onclick="navigateTo('home', 'features'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-pearl hover:bg-white/10">Features &amp; Visualizers</a>
+      <a href="#techniques" onclick="navigateTo('home', 'techniques'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-pearl hover:bg-white/10">13 Techniques</a>
+      <a href="#pricing" onclick="navigateTo('home', 'pricing'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-pearl hover:bg-white/10">Pro &amp; Free</a>
+      <div class="border-t border-aqua-300/15 my-2"></div>
+      <a href="#privacy" onclick="navigateTo('privacy'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-aqua-300 hover:bg-white/10">Privacy Policy</a>
+      <a href="#terms" onclick="navigateTo('terms'); toggleMobileMenu(false)" class="block px-4 py-3 rounded-xl text-sm font-medium text-aqua-300 hover:bg-white/10">Terms &amp; Conditions</a>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MAIN LANDING PAGE (#home, #features, #techniques, #pricing)   -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="block">
+
+    <!-- 1. HERO SECTION + LIVE 60FPS INTERACTIVE VISUALIZER DEMO -->
+    <section id="home" class="relative pt-12 pb-20 sm:pt-16 sm:pb-28 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+          <!-- Left Column: Hero Copy & CTAs -->
+          <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-aqua-400/30 text-xs sm:text-sm font-medium text-aqua-300">
+              <span class="w-2 h-2 rounded-full bg-aqua-400 animate-pulse"></span>
+              iOS &amp; Android • Science-Backed Minimal Breathwork
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-pearl leading-[1.1]">
+              Breathly — <span class="text-transparent bg-clip-text bg-gradient-to-r from-aqua-300 via-aqua-400 to-teal-200">Science-Backed</span> Minimal Breathing Timer
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Built for daily stress relief, deeper sleep, sharper focus, and mindful habit-building. Combining <strong class="text-pearl font-medium">13 research-backed breathwork protocols</strong>, <strong class="text-pearl font-medium">4 custom 60fps visualizers</strong>, a precision custom timer studio, and calm habit gamification — tailored for US, UK, and EU markets.
+            </p>
+
+            <!-- Store Download Buttons -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+              <a href="#pricing" onclick="showToast('Replace with your Apple App Store URL before publishing.')" class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-pearl text-ocean-950 font-semibold text-sm hover:bg-aqua-300 transition-all shadow-lg shadow-aqua-400/20">
+                <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z" />
+                </svg>
+                <span class="text-left leading-tight">
+                  <span class="block text-[10px] uppercase tracking-wider opacity-75">Download on the</span>
+                  <span class="block text-sm font-bold">App Store</span>
+                </span>
+              </a>
+
+              <a href="#pricing" onclick="showToast('Replace with your Google Play Store URL before publishing.')" class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl glass border border-aqua-300/30 text-pearl font-semibold text-sm hover:bg-white/10 hover:border-aqua-300/60 transition-all">
+                <svg class="w-5 h-5 shrink-0 text-aqua-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.334V3.148c0-.52.226-.994.609-1.334zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z" />
+                </svg>
+                <span class="text-left leading-tight">
+                  <span class="block text-[10px] uppercase tracking-wider text-aqua-300/80">Get it on</span>
+                  <span class="block text-sm font-bold">Google Play</span>
+                </span>
+              </a>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-5 pt-2 text-sm text-slate-300">
+              <a href="#live-demo" class="inline-flex items-center gap-1.5 text-aqua-300 hover:text-pearl transition-colors font-medium">
+                <span>Try Live 60fps Preview</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </a>
+              <span class="text-slate-600">•</span>
+              <a href="#techniques" class="inline-flex items-center gap-1.5 hover:text-aqua-300 transition-colors">
+                <span>Explore 13 Techniques</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </a>
+              <span class="text-slate-600">•</span>
+              <span class="text-xs text-slate-400">8 Languages • No Account Required</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive 60fps Phone Mockup Demo -->
+          <div id="live-demo" class="lg:col-span-5 flex justify-center">
+            <div class="relative w-full max-w-[330px]">
+              <!-- Ambient Glow behind phone -->
+              <div class="absolute -inset-4 rounded-[3rem] bg-gradient-to-tr from-aqua-400/20 via-teal-400/10 to-aqua-300/20 blur-2xl pointer-events-none"></div>
+
+              <!-- Portrait Phone Frame -->
+              <div class="relative glass-strong rounded-[2.6rem] p-4 border-2 border-aqua-300/25 shadow-2xl">
+                <!-- Top Speaker Pill -->
+                <div class="w-20 h-1.5 bg-white/15 rounded-full mx-auto mb-3"></div>
+
+                <!-- Phone Header -->
+                <div class="flex items-center justify-between px-2 mb-2">
+                  <div>
+                    <div id="demo-tech-name" class="text-xs font-semibold text-pearl">Box Breathing</div>
+                    <div id="demo-tech-cadence" class="text-[11px] text-aqua-300/80">4 · 4 · 4 · 4 s</div>
+                  </div>
+                  <!-- Protocol Toggle -->
+                  <div class="flex items-center bg-ocean-950/70 rounded-xl p-0.5 border border-aqua-300/15">
+                    <button type="button" onclick="setDemoProtocol('box')" id="proto-box" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-aqua-400/25 text-aqua-300 transition-all">Box</button>
+                    <button type="button" onclick="setDemoProtocol('sigh')" id="proto-sigh" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-pearl transition-all">Sigh</button>
+                  </div>
+                </div>
+
+                <!-- 60fps Canvas Container -->
+                <div class="relative w-full aspect-square rounded-3xl bg-ocean-950/80 border border-aqua-300/15 overflow-hidden flex items-center justify-center">
+                  <canvas id="breathCanvas" class="w-full h-full block"></canvas>
+
+                  <!-- Centered Live Phase Overlay -->
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
+                    <span id="demo-phase-label" class="font-display text-xl font-bold tracking-wide text-pearl drop-shadow">Inhale</span>
+                    <span id="demo-phase-timer" class="text-sm font-mono text-aqua-300 mt-0.5">4.0s</span>
+                  </div>
+                </div>
+
+                <!-- Visualizer Switcher (4 Visualizers) -->
+                <div class="grid grid-cols-2 gap-1.5 mt-3">
+                  <button type="button" onclick="setVisualizer('lotus')" id="vis-lotus" class="vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-aqua-400/20 text-aqua-300 border border-aqua-400/40 transition-all">Zen Lotus</button>
+                  <button type="button" onclick="setVisualizer('box')" id="vis-box" class="vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-aqua-300/30 transition-all">Tactical Box</button>
+                  <button type="button" onclick="setVisualizer('ripples')" id="vis-ripples" class="vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-aqua-300/30 transition-all">Water Ripples</button>
+                  <button type="button" onclick="setVisualizer('aurora')" id="vis-aurora" class="vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-aqua-300/30 transition-all">Aurora Wave</button>
+                </div>
+
+                <!-- Play / Pause Control -->
+                <div class="mt-3 flex items-center justify-between gap-2">
+                  <button type="button" id="demo-play-btn" onclick="toggleDemoPlay()" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-aqua-400 to-teal-300 text-ocean-950 font-bold text-xs tracking-wide hover:opacity-95 transition-opacity flex items-center justify-center gap-2 shadow-lg shadow-aqua-400/20">
+                    <span id="demo-play-icon">⏸</span>
+                    <span id="demo-play-text">Pause Preview</span>
+                  </button>
+                  <button type="button" onclick="resetDemo()" title="Restart Cycle" class="p-2.5 rounded-2xl glass text-slate-200 hover:text-aqua-300 transition-colors" aria-label="Restart breathing cycle">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 13 EVIDENCE-BASED BREATHING TECHNIQUES (5 GOALS) -->
+    <section id="techniques" class="py-16 sm:py-24 border-t border-aqua-300/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Evidence-Based Library</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">13 Research-Backed Breathing Techniques</h2>
+          <p class="text-slate-300 mt-3 text-sm sm:text-base">
+            Filterable across 5 daily goals. Every protocol includes full science summaries, clinical benefits, step-by-step guidance tips, safety notes, cadence breakdowns, breaths/min readouts, and Favorites.
+          </p>
+        </div>
+
+        <!-- Goal Filter Buttons -->
+        <div id="goal-filters" class="flex flex-wrap items-center justify-center gap-2 mb-10">
+          <button type="button" onclick="filterTechniques('All')" data-goal="All" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-aqua-400 text-ocean-950 shadow-md shadow-aqua-400/20 transition-all">All (13)</button>
+          <button type="button" onclick="filterTechniques('Calm')" data-goal="Calm" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all">Calm (4)</button>
+          <button type="button" onclick="filterTechniques('Sleep')" data-goal="Sleep" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all">Sleep (3)</button>
+          <button type="button" onclick="filterTechniques('Focus')" data-goal="Focus" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all">Focus (2)</button>
+          <button type="button" onclick="filterTechniques('Energy')" data-goal="Energy" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all">Energy (2)</button>
+          <button type="button" onclick="filterTechniques('Recovery')" data-goal="Recovery" class="goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all">Recovery (2)</button>
+        </div>
+
+        <!-- Techniques Grid (Populated via JS) -->
+        <div id="techniques-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 3. CREATIVE 60FPS VISUALIZERS & HANDS-FREE EXPERIENCE -->
+    <section id="features" class="py-16 sm:py-24 border-t border-aqua-300/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Crafted for Stillness</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">60fps Visualizers &amp; Hands-Free Experience</h2>
+          <p class="text-slate-300 mt-3 text-sm sm:text-base">
+            Whether you follow gentle luminous geometry on screen or close your eyes with zero-delay spoken voice cues, Breathly adapts effortlessly to your moment.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Feature 1: 4 Visualizers -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">🪷</div>
+            <h3 class="font-display text-lg font-bold text-pearl">4 Custom 60fps Visualizers</h3>
+            <ul class="text-sm text-slate-300 space-y-2 leading-relaxed">
+              <li><strong class="text-pearl">Zen Lotus:</strong> Unfolding translucent geometric petals with orbiting breath particles.</li>
+              <li><strong class="text-pearl">Tactical Box:</strong> Minimal perimeter (square/triangle/circle) traced by a glowing comet orb.</li>
+              <li><strong class="text-pearl">Water Ripples:</strong> Harmonic concentric wave rings expanding and contracting smoothly.</li>
+              <li><strong class="text-pearl">Aurora Wave:</strong> Layered oceanic sine waves with twinkling starlight <span class="text-aqua-300 text-xs">(Pro / 24h Ad Pass)</span>.</li>
+            </ul>
+          </div>
+
+          <!-- Feature 2: Calm Spoken Voice Guidance -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">🎙️</div>
+            <h3 class="font-display text-lg font-bold text-pearl">Calm Spoken Voice Guidance</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Instant zero-delay primary cues (<span class="text-aqua-300">3·2·1 countdown, Inhale, Sip in, Hold, Exhale, Rest, Hum out, Left/Right nostril</span>) synced to your language.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Secondary milestones (<em>Halfway, Final round</em>) are whispered calmly mid-phase only when ≥2s of breathing room remain so breath starts are never delayed.
+            </p>
+          </div>
+
+          <!-- Feature 3: Smart Daily Reminder -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">🔔</div>
+            <h3 class="font-display text-lg font-bold text-pearl">Smart Daily Breath Reminder</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Strictly <strong class="text-pearl">max 1 gentle reminder per day</strong> with 7 rotating localized messages.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong class="text-aqua-300">Auto Habit Mode</strong> automatically matches yesterday's first session time, skips today once you practice, or lets you pick a custom time in Settings.
+            </p>
+          </div>
+
+          <!-- Feature 4: 8 Tier-1 Languages -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">🌍</div>
+            <h3 class="font-display text-lg font-bold text-pearl">8 Tier-1 US/UK/EU Languages</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Full localization with device auto-detection, live Settings switcher, localized notifications, and automatic native TTS voice switching:
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">English (en)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">German (de)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">French (fr)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">Spanish (es)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">Italian (it)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">Dutch (nl)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">Swedish (sv)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-pearl">Portuguese (pt)</span>
+            </div>
+          </div>
+
+          <!-- Feature 5: Always-On Screen & Portrait Lock -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">📱</div>
+            <h3 class="font-display text-lg font-bold text-pearl">Always-On &amp; Steady Portrait Lock</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong class="text-pearl">Always-On Screen:</strong> Keeps your display awake during active breathing sessions and configurable across the entire app.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong class="text-pearl">Strict Portrait Lock:</strong> Locked cleanly in Portrait orientation across phones and tablets for steady, distraction-free one-handed breathing.
+            </p>
+          </div>
+
+          <!-- Feature 6: Time-of-Day Smart Recommendations & Icon -->
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-aqua-400/15 border border-aqua-400/30 flex items-center justify-center text-aqua-300 text-xl">✨</div>
+            <h3 class="font-display text-lg font-bold text-pearl">Time-of-Day Smart Suggestions</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Automatically suggests <em>Morning Awakening</em>, <em>Box Breathing</em>, <em>Physiological Sigh</em>, or <em>4-7-8 Sleep Breath</em> based on the current time of day.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Paired with our sculpted <strong class="text-pearl">luminous frosted-glass lotus icon</strong> across iOS, Android, macOS, and Web.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CUSTOM BREATHING TIMER STUDIO -->
+    <section class="py-16 sm:py-24 border-t border-aqua-300/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-strong rounded-[2.2rem] p-7 sm:p-10 lg:p-12 border border-aqua-300/20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-5">
+              <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Custom Breathing Timer Studio</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-pearl">Design Your Own Breath Cadence</h2>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Create, edit, and delete personalized breathing timers stored privately on your device. Dial in exact <strong class="text-pearl">0.5-second precision sliders</strong> for Inhale, Hold (Full), Exhale, and Hold (Empty — skippable).
+              </p>
+
+              <ul class="space-y-2.5 text-sm text-slate-200">
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400 mt-0.5">✓</span> Configurable default cycle count, category goal, and custom aura color.</li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400 mt-0.5">✓</span> Live <strong class="text-pearl">breaths/min</strong> readout, estimated session duration, and live animated preview.</li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400 mt-0.5">✓</span> Includes starter blueprints: <span class="text-aqua-300 font-medium">Deep Focus (5-5-5-5)</span> &amp; <span class="text-aqua-300 font-medium">Ultra Calm (4-2-8-2)</span>.</li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400 mt-0.5">✓</span> <strong class="text-pearl">2 free custom slots</strong>, permanent <strong class="text-aqua-300">+1 Extra Slot</strong> via Rewarded Video Ad, or <strong class="text-pearl">unlimited slots</strong> with Breathly Pro.</li>
+              </ul>
+            </div>
+
+            <!-- Visual Studio Mockup Card -->
+            <div class="lg:col-span-6">
+              <div class="glass rounded-3xl p-6 space-y-5 border border-aqua-300/20">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs text-aqua-300 uppercase tracking-wider font-semibold">Live Studio Preview</div>
+                    <div class="font-display text-lg font-bold text-pearl">Ultra Calm Blueprint</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-sm font-mono font-bold text-aqua-300">3.8 breaths/min</div>
+                    <div class="text-xs text-slate-400">Est. 4m 00s • 15 cycles</div>
+                  </div>
+                </div>
+
+                <!-- Precision Sliders Visual -->
+                <div class="space-y-3.5">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Inhale</span><span class="font-mono text-aqua-300">4.0s</span></div>
+                    <div class="h-2 rounded-full bg-ocean-950 overflow-hidden"><div class="h-full w-2/5 rounded-full bg-gradient-to-r from-aqua-400 to-teal-300"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Hold (Full)</span><span class="font-mono text-aqua-300">2.0s</span></div>
+                    <div class="h-2 rounded-full bg-ocean-950 overflow-hidden"><div class="h-full w-1/5 rounded-full bg-gradient-to-r from-aqua-400 to-teal-300"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Exhale</span><span class="font-mono text-aqua-300">8.0s</span></div>
+                    <div class="h-2 rounded-full bg-ocean-950 overflow-hidden"><div class="h-full w-4/5 rounded-full bg-gradient-to-r from-aqua-400 to-teal-300"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Hold (Empty • Skippable)</span><span class="font-mono text-aqua-300">2.0s</span></div>
+                    <div class="h-2 rounded-full bg-ocean-950 overflow-hidden"><div class="h-full w-1/5 rounded-full bg-gradient-to-r from-aqua-400 to-teal-300"></div></div>
+                  </div>
+                </div>
+
+                <!-- Starter Blueprints Chips -->
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                  <span class="px-3 py-1.5 rounded-xl bg-aqua-400/15 border border-aqua-400/30 text-xs text-aqua-300 font-medium">Deep Focus · 5-5-5-5</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-pearl font-medium">Ultra Calm · 4-2-8-2</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">Local On-Device Storage</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CALM HABIT GAMIFICATION ENGINE -->
+    <section class="py-16 sm:py-24 border-t border-aqua-300/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Mindful Habit Building</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">Calm Habit Gamification Engine</h2>
+          <p class="text-slate-300 mt-3 text-sm sm:text-base">
+            Gentle, non-stressful progression designed to celebrate consistency without guilt.
+          </p>
+        </div>
+
+        <!-- 4 Core Gamification Pillars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          <div class="glass-card rounded-3xl p-5">
+            <div class="text-2xl mb-2">🌿</div>
+            <h3 class="font-display font-bold text-pearl text-base">10 Zen Levels &amp; XP</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">Progress from <strong>Lv 1 First Breath</strong> to <strong>Lv 10 Zen Master</strong> by completing sessions, mood check-ins, daily quests, and badges.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="text-2xl mb-2">❄️</div>
+            <h3 class="font-display font-bold text-pearl text-base">Streaks &amp; Streak Freeze</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">7-day visual calendar, Current &amp; Best Streak, 1 starter Streak Freeze, 1 free freeze every 7-day milestone, plus extra freezes via Rewarded Ad.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="text-2xl mb-2">🧭</div>
+            <h3 class="font-display font-bold text-pearl text-base">3 Daily Mindful Quests</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">Three dynamic daily quests auto-refreshed each morning and claimable for bonus XP to keep your practice fresh.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="text-2xl mb-2">🫧</div>
+            <h3 class="font-display font-bold text-pearl text-base">Pre / Post Mood Check-In</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">1-tap mood reflection visualizing your emotional shift before and after breathing, saved in your recent session history.</p>
+          </div>
+        </div>
+
+        <!-- 12 Achievement Badges Grid -->
+        <div class="glass rounded-3xl p-6 sm:p-8 border border-aqua-300/15">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <h3 class="font-display text-lg font-bold text-pearl">12 Achievement Badges</h3>
+            <span class="text-xs text-aqua-300">Unlockable through mindful consistency</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🌱</div><div class="text-xs font-medium text-pearl">First Breath</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🌊</div><div class="text-xs font-medium text-pearl">3-Day Flow</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🗓️</div><div class="text-xs font-medium text-pearl">Mindful Week</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🏆</div><div class="text-xs font-medium text-pearl">Habit Master</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🌅</div><div class="text-xs font-medium text-pearl">Morning Light</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🌙</div><div class="text-xs font-medium text-pearl">Deep Rest</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🧭</div><div class="text-xs font-medium text-pearl">Breath Explorer</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🛠️</div><div class="text-xs font-medium text-pearl">Breath Architect</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">💯</div><div class="text-xs font-medium text-pearl">Century Breaths</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">⏳</div><div class="text-xs font-medium text-pearl">Hour of Stillness</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">🪞</div><div class="text-xs font-medium text-pearl">Self-Aware</div></div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center"><div class="text-xl mb-1">⚓</div><div class="text-xs font-medium text-pearl">Deep Anchor</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TRANSPARENT PRICING: FREE VS. BREATHLY PRO -->
+    <section id="pricing" class="py-16 sm:py-24 border-t border-aqua-300/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Honest Pricing</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">Free Forever, or One-Time Pro</h2>
+          <p class="text-slate-300 mt-3 text-sm sm:text-base">
+            No recurring subscriptions. Try Pro techniques via optional 24-hour Rewarded Ad passes, or unlock Breathly Pro once and own it forever.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <!-- Free Plan -->
+          <div class="glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-2xl font-bold text-pearl">Breathly Free</h3>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-200">$0 Forever</span>
+              </div>
+              <p class="text-sm text-slate-300 mb-6">Everything you need for a daily science-backed breathwork habit, supported by non-intrusive Google AdMob ads.</p>
+              <ul class="space-y-3 text-sm text-slate-200">
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400">✓</span> <span><strong>9 Free Evidence-Based Techniques</strong> + 24h Rewarded Ad passes for Pro techniques</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400">✓</span> <span><strong>3 Free 60fps Visualizers</strong> (Zen Lotus, Tactical Box, Water Ripples) + 24h pass for Aurora Wave</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400">✓</span> <span><strong>2 Custom Timer Slots</strong> (+1 permanent slot via Rewarded Video Ad)</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400">✓</span> <span>Full Gamification (10 Zen Levels, Streaks, 12 Badges, Daily Quests, Mood Check-In)</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-400">✓</span> <span>Spoken Voice Guidance, Smart Daily Reminder &amp; 8 Languages</span></li>
+              </ul>
+            </div>
+            <div class="mt-8 pt-5 border-t border-white/10 text-xs text-slate-400">
+              GDPR / UK-GDPR UMP consent controls included in Settings.
+            </div>
+          </div>
+
+          <!-- Breathly Pro Plan -->
+          <div class="relative glass-strong rounded-3xl p-7 sm:p-8 border-2 border-aqua-400/50 flex flex-col justify-between shadow-2xl shadow-aqua-400/10">
+            <div class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-gradient-to-r from-aqua-400 to-teal-300 text-ocean-950 text-xs font-extrabold uppercase tracking-wider shadow-lg">
+              Pay Once • Own Forever
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-2xl font-bold text-pearl">Breathly Pro</h3>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-aqua-400/20 text-aqua-300 border border-aqua-400/30">One-Time IAP</span>
+              </div>
+              <p class="text-sm text-slate-300 mb-6">Zero subscriptions. A single one-time purchase via Apple App Store or Google Play unlocks the complete ad-free experience.</p>
+              <ul class="space-y-3 text-sm text-pearl">
+                <li class="flex items-start gap-2.5"><span class="text-aqua-300">★</span> <span><strong>100% Ad-Free Experience</strong> — all banner, interstitial, and rewarded ads removed</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-300">★</span> <span><strong>All 13 Techniques Permanently Unlocked</strong> (including Bhramari, Moon Breath, Alternate Nostril &amp; Power Breath)</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-300">★</span> <span><strong>Aurora Wave 60fps Visualizer</strong> unlocked permanently</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-300">★</span> <span><strong>Unlimited Custom Breathing Timer Slots</strong> in the Studio</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-aqua-300">★</span> <span><strong>Restore Purchases Anytime</strong> via Apple App Store or Google Play</span></li>
+              </ul>
+            </div>
+            <div class="mt-8 pt-5 border-t border-aqua-300/20 text-xs text-aqua-300/90">
+              Non-consumable purchase tied to your Apple ID or Google Play account.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: DEDICATED PRIVACY POLICY (#privacy)                           -->
+  <!-- ===================================================================== -->
+  <section id="view-privacy" class="hidden py-10 sm:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass text-sm font-medium text-pearl hover:text-aqua-300 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Back to App Home
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyCurrentUrl('Privacy Policy link copied!')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs font-medium text-aqua-300 hover:bg-white/10 transition-colors">
+            Copy Link (#privacy)
+          </button>
+          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors">
+            Print / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Legal Document Card -->
+      <article class="glass-strong rounded-3xl p-6 sm:p-10 lg:p-12 border border-aqua-300/20 space-y-8 text-slate-200 leading-relaxed">
+        <header class="border-b border-aqua-300/15 pb-6">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Legal Documentation</span>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">Privacy Policy — Breathly</h1>
+          <div class="flex flex-wrap items-center gap-3 mt-4 text-xs sm:text-sm text-slate-300">
+            <span>Effective Date: <span class="dev-placeholder">[Effective Date: December 2026]</span></span>
+            <span>•</span>
+            <span>Developer: <span class="dev-placeholder">[Developer / Company Name]</span></span>
+            <span>•</span>
+            <span>Contact: <span class="dev-placeholder">[support@breathly.app]</span></span>
+          </div>
+        </header>
+
+        <div class="space-y-6 text-sm sm:text-base">
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">1. Overview &amp; Local-First Design</h2>
+            <p>
+              This Privacy Policy explains how <span class="dev-placeholder">[Developer / Company Name]</span> ("we," "us," or "our") handles information when you use the <strong>Breathly — Science-Backed Minimal Breathing Timer</strong> mobile application ("Breathly" or the "App") on iOS and Android, primarily tailored for users in the United States, United Kingdom, and European Economic Area (EEA).
+            </p>
+            <p class="mt-2">
+              <strong>No Account Required:</strong> Breathly is built with a local-first architecture. You do not need to create an account, log in, or provide your name, email address, or phone number to use the App. Your breathing session history, custom breathing timers, Zen Levels &amp; XP, streaks, achievement badges, pre/post mood check-ins, favorites, language selection, and daily reminder settings are stored <strong>locally on your device</strong>.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">2. Information Collected Automatically via Third-Party SDKs</h2>
+            <p class="mb-3">
+              While we do not operate our own user-profile servers, Breathly integrates trusted third-party SDKs to maintain app stability, understand aggregate feature usage, serve advertisements in the free tier, and process one-time Pro purchases:
+            </p>
+            <ul class="space-y-3 list-disc pl-5">
+              <li>
+                <strong>Firebase Analytics (Google LLC):</strong> Collects anonymous or pseudonymous usage events (such as screens viewed, breathing techniques started, session completions, app version, device model, OS version, app language, and approximate country/region) to help us improve app quality and performance.
+              </li>
+              <li>
+                <strong>Firebase Crashlytics (Google LLC):</strong> Automatically collects crash stack traces, diagnostic logs, and technical device state at the moment of an unexpected crash so we can diagnose and fix stability issues.
+              </li>
+              <li>
+                <strong>Google AdMob (Google LLC):</strong> Serves advertisements (including optional Rewarded Video Ads for temporary 24-hour Pro passes, extra custom timer slots, or streak freezes) in the free version of Breathly. Depending on your region and consent choices, AdMob and its ad partners may collect advertising identifiers (Apple IDFA via App Tracking Transparency on iOS, Google Advertising ID / AAID on Android), IP address, device information, and ad interaction data.
+              </li>
+              <li>
+                <strong>GDPR / UK-GDPR User Messaging Platform (UMP):</strong> For users in the EEA, United Kingdom, and Switzerland, Breathly uses Google's User Messaging Platform (UMP) to request and manage your advertising consent before serving ads. You may choose personalized or non-personalized ads and can review, modify, or withdraw your consent at any time inside Breathly via <em>Settings → Privacy &amp; Ad Consent</em>.
+              </li>
+              <li>
+                <strong>In-App Purchases (Apple App Store &amp; Google Play Billing):</strong> The one-time <strong>Breathly Pro</strong> purchase is processed exclusively by Apple or Google. Breathly receives only a non-personal purchase entitlement confirmation to unlock Pro features and remove ads. We never access, collect, or store your payment card, bank, or billing details.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">3. Device Permissions &amp; On-Device Capabilities</h2>
+            <ul class="space-y-2 list-disc pl-5">
+              <li><strong>Local Notifications (Optional):</strong> Used solely to deliver up to one gentle daily breath reminder on your device. No push notification tokens are sent to external marketing servers.</li>
+              <li><strong>Text-to-Speech (TTS):</strong> Uses your device's native on-device speech synthesis engine to speak calm breathing cues. No audio is recorded and microphone access is never requested.</li>
+              <li><strong>Screen Wakelock:</strong> Keeps your display awake during active breathing sessions (and optionally across the app) so visualizers remain uninterrupted.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">4. Third-Party Privacy Policies</h2>
+            <p class="mb-2">For more details on how our third-party providers handle data, please review their policies:</p>
+            <ul class="space-y-1.5 list-disc pl-5 text-aqua-300">
+              <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-pearl">Google Privacy Policy</a></li>
+              <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-pearl">Firebase Privacy &amp; Security</a></li>
+              <li><a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer" class="underline hover:text-pearl">Google AdMob &amp; Ad Partners Policy</a></li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">5. Data Retention &amp; Deletion</h2>
+            <p>
+              Because your personal breathwork data (custom timers, mood logs, streaks, XP, and preferences) is stored locally on your device, you have full control over it and can delete it at any time by clearing the App's data in your device settings or uninstalling Breathly. Anonymous diagnostic and analytics data collected by Firebase Analytics and Crashlytics is retained in accordance with Google Firebase's standard retention schedules.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">6. Your Privacy Rights (GDPR, UK-GDPR &amp; US State Privacy / CCPA-CPRA)</h2>
+            <p>
+              Depending on your jurisdiction (including the EEA, UK, California, and other US states), you may have the right to access, rectify, erase, or restrict the processing of your personal data, withdraw consent at any time, and opt out of personalized advertising or the "sale"/"sharing" of identifiers for cross-context behavioral advertising.
+            </p>
+            <p class="mt-2">
+              You can manage ad consent directly in Breathly (<em>Settings → Privacy &amp; Ad Consent</em>), reset or limit your Advertising ID in your iOS/Android system settings, or upgrade to <strong>Breathly Pro</strong> to remove all advertising SDK activity.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">7. Children's Privacy</h2>
+            <p>
+              Breathly is not directed to children under the age of 13 (or under 16 in the EEA/UK without verifiable parental consent). We do not knowingly collect personal information from children. If you believe a child has provided personal information, please contact us so we can take appropriate action.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">8. Changes to This Policy &amp; Contact Us</h2>
+            <p>
+              We may update this Privacy Policy from time to time to reflect app improvements or legal requirements. Updates will be posted on this page with a revised Effective Date. If you have any questions or privacy requests, please contact <span class="dev-placeholder">[Developer / Company Name]</span> at <span class="dev-placeholder">[support@breathly.app]</span>.
+            </p>
+          </section>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: DEDICATED TERMS & CONDITIONS (#terms)                         -->
+  <!-- ===================================================================== -->
+  <section id="view-terms" class="hidden py-10 sm:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass text-sm font-medium text-pearl hover:text-aqua-300 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Back to App Home
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyCurrentUrl('Terms & Conditions link copied!')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs font-medium text-aqua-300 hover:bg-white/10 transition-colors">
+            Copy Link (#terms)
+          </button>
+          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors">
+            Print / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Legal Document Card -->
+      <article class="glass-strong rounded-3xl p-6 sm:p-10 lg:p-12 border border-aqua-300/20 space-y-8 text-slate-200 leading-relaxed">
+        <header class="border-b border-aqua-300/15 pb-6">
+          <span class="text-xs font-semibold uppercase tracking-widest text-aqua-400">Legal Documentation</span>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-pearl mt-2">Terms &amp; Conditions — Breathly</h1>
+          <div class="flex flex-wrap items-center gap-3 mt-4 text-xs sm:text-sm text-slate-300">
+            <span>Effective Date: <span class="dev-placeholder">[Effective Date: December 2026]</span></span>
+            <span>•</span>
+            <span>Developer: <span class="dev-placeholder">[Developer / Company Name]</span></span>
+            <span>•</span>
+            <span>Contact: <span class="dev-placeholder">[support@breathly.app]</span></span>
+          </div>
+        </header>
+
+        <!-- Highlighted Health & Medical Disclaimer Callout -->
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-400/40 p-5 sm:p-6 space-y-2">
+          <div class="flex items-center gap-2 text-amber-300 font-display font-bold text-base sm:text-lg">
+            <span>⚠️</span>
+            <span>Important Health &amp; Medical Disclaimer</span>
+          </div>
+          <p class="text-sm text-amber-100/90 leading-relaxed">
+            Breathly is designed solely for general relaxation, mindfulness, and wellness purposes. <strong>Breathly is NOT a medical device and does NOT provide medical advice, diagnosis, or treatment.</strong>
+          </p>
+          <p class="text-sm text-amber-100/90 leading-relaxed">
+            If you have cardiovascular conditions, respiratory disorders (such as asthma or COPD), neurological conditions, epilepsy or seizure history, uncontrolled high blood pressure, or if you are pregnant, consult a qualified healthcare professional before practicing breathwork — especially energizing or breath-hold techniques such as <em>Power Breath (Cyclic)</em>, <em>4-7-8 Sleep Breath</em>, or <em>Bhramari</em>.
+          </p>
+          <p class="text-sm text-amber-100/90 leading-relaxed">
+            <strong>Stop immediately</strong> if you experience dizziness, lightheadedness, tingling, chest discomfort, or shortness of breath. <strong>Never use Breathly while driving, swimming, bathing, or operating machinery.</strong>
+          </p>
+        </div>
+
+        <div class="space-y-6 text-sm sm:text-base">
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">1. Acceptance of Terms &amp; Eligibility</h2>
+            <p>
+              By downloading, installing, or using <strong>Breathly — Science-Backed Minimal Breathing Timer</strong> ("Breathly" or the "App"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, do not use the App. You must be at least 13 years old (or 16 in the EEA/UK, or have parental consent) to use Breathly.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">2. License &amp; Permitted Use</h2>
+            <p>
+              <span class="dev-placeholder">[Developer / Company Name]</span> grants you a limited, non-exclusive, non-transferable, revocable license to use Breathly for personal, non-commercial wellness use on compatible iOS and Android devices. You agree not to reverse engineer, decompile, redistribute, or attempt to bypass in-app purchase or advertising protections.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">3. Advertising, Rewarded Unlocks &amp; Breathly Pro (One-Time IAP)</h2>
+            <ul class="space-y-2.5 list-disc pl-5">
+              <li><strong>Free Version &amp; Rewarded Ads:</strong> The free version of Breathly is supported by Google AdMob advertisements and offers optional Rewarded Video Ads to unlock temporary 24-hour passes for Pro techniques and the Aurora Wave visualizer, permanent +1 extra custom timer slots, or extra Streak Freezes.</li>
+              <li><strong>Breathly Pro (One-Time Purchase):</strong> Breathly Pro is a <strong>one-time, non-consumable in-app purchase</strong> (not a recurring subscription) that permanently removes ads and unlocks all Pro techniques, Aurora Wave, and unlimited custom timer slots on the purchasing platform account (Apple ID or Google Play account).</li>
+              <li><strong>Platform-Specific &amp; Restore Purchases:</strong> Purchases are tied to the store platform where they were bought (Apple App Store or Google Play) and cannot be transferred between iOS and Android. You can restore your purchase on the same platform anytime via <em>Settings → Restore Purchases</em>.</li>
+              <li><strong>Billing &amp; Refunds:</strong> All payments, taxes, and refund requests are handled exclusively by Apple App Store or Google Play Store in accordance with their respective terms and refund policies.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">4. Local Data Responsibility</h2>
+            <p>
+              Breathly stores your custom timers, streaks, Zen Levels &amp; XP, achievement badges, favorites, and mood check-in logs locally on your device. Uninstalling the App, clearing app storage, or switching devices may permanently reset your local progress. We are not responsible for any loss of locally stored data.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">5. Intellectual Property Rights</h2>
+            <p>
+              All visualizers, UI designs, custom luminous lotus artwork, source code, text, and branding within Breathly are the intellectual property of <span class="dev-placeholder">[Developer / Company Name]</span> and are protected by applicable copyright and trademark laws.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">6. Third-Party Services</h2>
+            <p>
+              Breathly relies on third-party services including Google Firebase (Analytics &amp; Crashlytics), Google AdMob, Apple App Store, and Google Play Store. Your use of these services is also subject to their respective terms of service.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">7. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+            <p>
+              Breathly is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, whether express or implied. To the maximum extent permitted by applicable law, <span class="dev-placeholder">[Developer / Company Name]</span> shall not be liable for any indirect, incidental, special, consequential, or health-related damages arising out of or in connection with your use of the App.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="font-display text-xl font-bold text-pearl mb-2">8. Governing Law, Changes &amp; Contact</h2>
+            <p>
+              These Terms are governed by applicable laws in the jurisdiction of <span class="dev-placeholder">[Developer / Company Name]</span>, without prejudice to mandatory consumer protection laws in your country of residence (including the US, UK, and EU). We may update these Terms periodically by posting the revised version here. For questions, contact us at <span class="dev-placeholder">[support@breathly.app]</span>.
+            </p>
+          </section>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-aqua-300/15 bg-ocean-950/70 backdrop-blur-xl py-12 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-ocean-800 border border-aqua-300/30 flex items-center justify-center text-sm">🪷</div>
+          <div>
+            <div class="font-display font-bold text-pearl text-base">Breathly</div>
+            <div class="text-xs text-slate-400">Science-Backed Minimal Breathing Timer</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-5 text-sm text-slate-300">
+          <a href="#home" onclick="navigateTo('home')" class="hover:text-aqua-300 transition-colors">Overview</a>
+          <a href="#techniques" onclick="navigateTo('home', 'techniques')" class="hover:text-aqua-300 transition-colors">13 Techniques</a>
+          <a href="#pricing" onclick="navigateTo('home', 'pricing')" class="hover:text-aqua-300 transition-colors">Pro &amp; Free</a>
+          <a href="#privacy" onclick="navigateTo('privacy')" class="hover:text-aqua-300 transition-colors">Privacy Policy</a>
+          <a href="#terms" onclick="navigateTo('terms')" class="hover:text-aqua-300 transition-colors">Terms &amp; Conditions</a>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div>© 2026 <span class="dev-placeholder">[Developer / Company Name]</span>. All rights reserved.</div>
+        <div>Support: <span class="dev-placeholder">[support@breathly.app]</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: ROUTING, 13 TECHNIQUES FILTER, & 60FPS BREATHING CANVAS   -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+     * 1. TOAST NOTIFICATION & CLIPBOARD HELPER (No alert() used)
+     * ===================================================================== */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    function copyCurrentUrl(successMsg) {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = window.location.href;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(successMsg || 'Link copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy link automatically.');
+      }
+    }
+
+    /* =====================================================================
+     * 2. HASH ROUTING FOR GITHUB PAGES (#home, #features, #techniques, #privacy, #terms)
+     * ===================================================================== */
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobile-menu');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      const isHidden = typeof forceState === 'boolean' ? !forceState : menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        openIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(view, sectionId) {
+      const views = {
+        home: document.getElementById('view-home'),
+        privacy: document.getElementById('view-privacy'),
+        terms: document.getElementById('view-terms'),
+      };
+
+      Object.keys(views).forEach((key) => {
+        if (key === view) {
+          views[key].classList.remove('hidden');
+          views[key].classList.add('block');
+        } else {
+          views[key].classList.add('hidden');
+          views[key].classList.remove('block');
+        }
+      });
+
+      // Highlight active legal nav items
+      const navPrivacy = document.getElementById('nav-privacy');
+      const navTerms = document.getElementById('nav-terms');
+      if (navPrivacy && navTerms) {
+        navPrivacy.classList.toggle('text-aqua-300', view === 'privacy');
+        navPrivacy.classList.toggle('bg-white/10', view === 'privacy');
+        navTerms.classList.toggle('text-aqua-300', view === 'terms');
+        navTerms.classList.toggle('bg-white/10', view === 'terms');
+      }
+
+      if (view === 'home') {
+        if (sectionId) {
+          setTimeout(() => {
+            const target = document.getElementById(sectionId);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }, 30);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        // Ensure canvas resizes properly when returning to home view
+        setTimeout(resizeCanvas, 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function handleHashChange() {
+      const hash = (window.location.hash || '#home').replace('#', '').toLowerCase();
+      if (hash === 'privacy') {
+        navigateTo('privacy');
+      } else if (hash === 'terms') {
+        navigateTo('terms');
+      } else if (['features', 'techniques', 'pricing', 'live-demo'].includes(hash)) {
+        navigateTo('home', hash);
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashChange);
+
+    /* =====================================================================
+     * 3. 13 EVIDENCE-BASED BREATHING TECHNIQUES DATA & FILTERING
+     * ===================================================================== */
+    const TECHNIQUES = [
+      { goal: 'Calm', name: 'Box Breathing', cadence: '4 · 4 · 4 · 4', bpm: '3.8 bpm', tier: 'Free', highlight: 'Navy SEAL tactical autonomic stress reset' },
+      { goal: 'Calm', name: 'Physiological Sigh', cadence: '2 + 1 · 6', bpm: '6.7 bpm', tier: 'Free', highlight: 'True 2-stage double nasal inhale + long mouth sigh' },
+      { goal: 'Calm', name: 'Coherent Breathing', cadence: '5.5 · 5.5', bpm: '5.5 bpm', tier: 'Free', highlight: '0.1 Hz resonance cadence maximizing HRV' },
+      { goal: 'Calm', name: '2:1 Extended Exhale', cadence: '4 · 8', bpm: '5.0 bpm', tier: 'Free', highlight: 'Rapid vagal downshift with zero breath holds' },
+      { goal: 'Sleep', name: '4-7-8 Sleep Breath', cadence: '4 · 7 · 8', bpm: '3.2 bpm', tier: 'Free', highlight: "Dr. Andrew Weil's tranquilizing bedtime rhythm" },
+      { goal: 'Sleep', name: 'Bhramari (Bee Breath)', cadence: '4 · 2 · 8', bpm: '4.3 bpm', tier: 'Pro / 24h Ad', highlight: 'Humming exhale for nasal nitric oxide & quiet mind' },
+      { goal: 'Sleep', name: 'Moon Breath (Chandra Bhedana)', cadence: '4 · 4 · 6 · 2', bpm: '3.8 bpm', tier: 'Pro / 24h Ad', highlight: 'Cooling evening left-nostril inhale cadence' },
+      { goal: 'Focus', name: 'Triangle Breathing', cadence: '4 · 4 · 4', bpm: '5.0 bpm', tier: 'Free', highlight: 'Smooth 3-phase flow for pre-work centering' },
+      { goal: 'Focus', name: 'Alternate Nostril (Nadi Shodhana)', cadence: '4 · 4 · 6 · 2', bpm: '3.8 bpm', tier: 'Pro / 24h Ad', highlight: 'Live alternating Left/Right nostril visual cues' },
+      { goal: 'Energy', name: 'Morning Awakening', cadence: '3 · 1 · 2', bpm: '10.0 bpm', tier: 'Free', highlight: 'Natural inhale-dominant alertness boost' },
+      { goal: 'Energy', name: 'Power Breath (Cyclic)', cadence: '2 · 2', bpm: '15.0 bpm', tier: 'Pro / 24h Ad', highlight: 'Rhythmic energizing breathwork with safety note' },
+      { goal: 'Recovery', name: 'Pursed-Lip Recovery', cadence: '2 · 4', bpm: '10.0 bpm', tier: 'Free', highlight: 'Clinical airway-opening cadence for recovery' },
+      { goal: 'Recovery', name: 'Diaphragmatic Belly', cadence: '4 · 2 · 6', bpm: '5.0 bpm', tier: 'Free', highlight: 'Foundational deep core & posture breathing' },
+    ];
+
+    const GOAL_COLORS = {
+      Calm: 'text-aqua-300 bg-aqua-400/15 border-aqua-400/30',
+      Sleep: 'text-indigo-200 bg-indigo-400/15 border-indigo-400/30',
+      Focus: 'text-emerald-200 bg-emerald-400/15 border-emerald-400/30',
+      Energy: 'text-amber-200 bg-amber-400/15 border-amber-400/30',
+      Recovery: 'text-sky-200 bg-sky-400/15 border-sky-400/30',
+    };
+
+    function renderTechniques(filterGoal) {
+      const grid = document.getElementById('techniques-grid');
+      const items = filterGoal === 'All' ? TECHNIQUES : TECHNIQUES.filter((t) => t.goal === filterGoal);
+
+      grid.innerHTML = items.map((t) => {
+        const isPro = t.tier !== 'Free';
+        const tierBadge = isPro
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-200 border border-amber-400/30">Pro / 24h Ad</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-200 border border-emerald-400/30">Free</span>';
+
+        return `
+          <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${GOAL_COLORS[t.goal]}">${t.goal}</span>
+                ${tierBadge}
+              </div>
+              <h3 class="font-display text-lg font-bold text-pearl">${t.name}</h3>
+              <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">${t.highlight}</p>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+              <span class="font-mono text-aqua-300 font-semibold">Cadence: ${t.cadence}s</span>
+              <span class="text-slate-400">${t.bpm}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterTechniques(goal) {
+      document.querySelectorAll('.goal-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-goal') === goal;
+        if (active) {
+          btn.className = 'goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-aqua-400 text-ocean-950 shadow-md shadow-aqua-400/20 transition-all';
+        } else {
+          btn.className = 'goal-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium glass text-slate-200 hover:text-aqua-300 transition-all';
+        }
+      });
+      renderTechniques(goal);
+    }
+
+    /* =====================================================================
+     * 4. INTERACTIVE 60FPS BREATHING VISUALIZER ENGINE (HTML5 CANVAS)
+     * ===================================================================== */
+    const PROTOCOLS = {
+      box: {
+        name: 'Box Breathing',
+        cadenceText: '4 · 4 · 4 · 4 s',
+        phases: [
+          { label: 'Inhale', duration: 4, from: 0, to: 1 },
+          { label: 'Hold', duration: 4, from: 1, to: 1 },
+          { label: 'Exhale', duration: 4, from: 1, to: 0 },
+          { label: 'Rest', duration: 4, from: 0, to: 0 },
+        ],
+      },
+      sigh: {
+        name: 'Physiological Sigh',
+        cadenceText: '2 + 1 · 6 s',
+        phases: [
+          { label: 'Inhale', duration: 2, from: 0, to: 0.72 },
+          { label: 'Sip in', duration: 1, from: 0.72, to: 1 },
+          { label: 'Exhale', duration: 6, from: 1, to: 0 },
+        ],
+      },
+    };
+
+    let currentProtocolKey = 'box';
+    let currentVisualizer = 'lotus';
+    let isPlaying = true;
+    let elapsedInCycle = 0;
+    let lastTimestamp = null;
+
+    const canvas = document.getElementById('breathCanvas');
+    const ctx = canvas.getContext('2d');
+    const phaseLabelEl = document.getElementById('demo-phase-label');
+    const phaseTimerEl = document.getElementById('demo-phase-timer');
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function setDemoProtocol(key) {
+      currentProtocolKey = key;
+      elapsedInCycle = 0;
+      const proto = PROTOCOLS[key];
+      document.getElementById('demo-tech-name').textContent = proto.name;
+      document.getElementById('demo-tech-cadence').textContent = proto.cadenceText;
+
+      document.getElementById('proto-box').className = key === 'box'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-aqua-400/25 text-aqua-300 transition-all'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-pearl transition-all';
+      document.getElementById('proto-sigh').className = key === 'sigh'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-aqua-400/25 text-aqua-300 transition-all'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-pearl transition-all';
+    }
+
+    function setVisualizer(vis) {
+      currentVisualizer = vis;
+      ['lotus', 'box', 'ripples', 'aurora'].forEach((id) => {
+        const btn = document.getElementById('vis-' + id);
+        if (id === vis) {
+          btn.className = 'vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-aqua-400/20 text-aqua-300 border border-aqua-400/40 transition-all';
+        } else {
+          btn.className = 'vis-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-aqua-300/30 transition-all';
+        }
+      });
+    }
+
+    function toggleDemoPlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('demo-play-icon').textContent = isPlaying ? '⏸' : '▶';
+      document.getElementById('demo-play-text').textContent = isPlaying ? 'Pause Preview' : 'Resume Preview';
+      if (isPlaying) lastTimestamp = performance.now();
+    }
+
+    function resetDemo() {
+      elapsedInCycle = 0;
+      if (!isPlaying) toggleDemoPlay();
+    }
+
+    // Smooth ease-in-out sine curve
+    function easeInOutSine(x) {
+      return -(Math.cos(Math.PI * x) - 1) / 2;
+    }
+
+    function getBreathState() {
+      const phases = PROTOCOLS[currentProtocolKey].phases;
+      const totalDuration = phases.reduce((sum, p) => sum + p.duration, 0);
+      const t = elapsedInCycle % totalDuration;
+
+      let acc = 0;
+      for (let i = 0; i < phases.length; i++) {
+        const p = phases[i];
+        if (t < acc + p.duration) {
+          const localT = t - acc;
+          const progress = localT / p.duration;
+          const eased = easeInOutSine(progress);
+          const expansion = p.from + (p.to - p.from) * eased;
+          return {
+            label: p.label,
+            remaining: Math.max(0.1, p.duration - localT),
+            expansion,
+            cycleProgress: t / totalDuration,
+            phaseIndex: i,
+            phaseProgress: progress,
+          };
+        }
+        acc += p.duration;
+      }
+      return { label: 'Inhale', remaining: 4, expansion: 0, cycleProgress: 0, phaseIndex: 0, phaseProgress: 0 };
+    }
+
+    function drawZenLotus(w, h, state, timeSec) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w, h) * 0.36;
+      const r = maxR * (0.48 + 0.52 * state.expansion);
+
+      // Soft radial aura
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.4);
+      grad.addColorStop(0, 'rgba(155, 246, 255, 0.28)');
+      grad.addColorStop(0.6, 'rgba(92, 225, 230, 0.10)');
+      grad.addColorStop(1, 'rgba(5, 22, 30, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8 Unfolding translucent geometric petals
+      const petalCount = 8;
+      for (let i = 0; i < petalCount; i++) {
+        const angle = (i / petalCount) * Math.PI * 2 + timeSec * 0.12;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        const petalLen = r * 1.05;
+        const petalWidth = r * (0.34 + 0.12 * state.expansion);
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(petalWidth, -petalLen * 0.5, 0, -petalLen);
+        ctx.quadraticCurveTo(-petalWidth, -petalLen * 0.5, 0, 0);
+        ctx.fillStyle = `rgba(92, 225, 230, ${0.14 + 0.12 * state.expansion})`;
+        ctx.strokeStyle = `rgba(155, 246, 255, ${0.35 + 0.35 * state.expansion})`;
+        ctx.lineWidth = 1.2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Orbiting breath particles
+      for (let p = 0; p < 6; p++) {
+        const a = timeSec * 0.6 + (p * Math.PI * 2) / 6;
+        const orbitR = r * 1.18;
+        const px = cx + Math.cos(a) * orbitR;
+        const py = cy + Math.sin(a) * orbitR;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(155, 246, 255, 0.75)';
+        ctx.fill();
+      }
+    }
+
+    function drawTacticalBox(w, h, state) {
+      const size = Math.min(w, h) * 0.58;
+      const x0 = (w - size) / 2;
+      const y0 = (h - size) / 2;
+
+      // Perimeter square
+      ctx.strokeStyle = 'rgba(155, 246, 255, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, size, size, 18);
+      ctx.stroke();
+
+      // Glowing comet orb tracing perimeter
+      const p = state.cycleProgress;
+      let ox = x0;
+      let oy = y0;
+      if (p < 0.25) {
+        ox = x0;
+        oy = y0 + size - (p / 0.25) * size;
+      } else if (p < 0.5) {
+        ox = x0 + ((p - 0.25) / 0.25) * size;
+        oy = y0;
+      } else if (p < 0.75) {
+        ox = x0 + size;
+        oy = y0 + ((p - 0.5) / 0.25) * size;
+      } else {
+        ox = x0 + size - ((p - 0.75) / 0.25) * size;
+        oy = y0 + size;
+      }
+
+      // Inner pulsing core
+      const coreR = (size * 0.22) * (0.7 + 0.45 * state.expansion);
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, coreR);
+      grad.addColorStop(0, 'rgba(92, 225, 230, 0.25)');
+      grad.addColorStop(1, 'rgba(92, 225, 230, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Comet glow
+      const orbGrad = ctx.createRadialGradient(ox, oy, 1, ox, oy, 18);
+      orbGrad.addColorStop(0, 'rgba(240, 247, 249, 1)');
+      orbGrad.addColorStop(0.35, 'rgba(92, 225, 230, 0.85)');
+      orbGrad.addColorStop(1, 'rgba(92, 225, 230, 0)');
+      ctx.fillStyle = orbGrad;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawWaterRipples(w, h, state, timeSec) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w, h) * 0.42;
+
+      for (let i = 0; i < 5; i++) {
+        const offset = (i * 0.16);
+        const r = maxR * (0.28 + 0.62 * state.expansion) * (0.55 + offset);
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(8, r + Math.sin(timeSec * 2 + i) * 2.5), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(155, 246, 255, ${0.55 - i * 0.09})`;
+        ctx.lineWidth = 2 - i * 0.25;
+        ctx.stroke();
+      }
+    }
+
+    function drawAuroraWave(w, h, state, timeSec) {
+      const baseH = h * (0.68 - 0.34 * state.expansion);
+
+      // Twinkling starlight
+      for (let s = 0; s < 14; s++) {
+        const sx = ((s * 73) % 100) / 100 * w;
+        const sy = ((s * 41) % 55) / 100 * h;
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(timeSec * 2.5 + s));
+        ctx.fillStyle = `rgba(240, 247, 249, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3 Layered Oceanic Sine Waves
+      const layers = [
+        { amp: 14, freq: 0.022, speed: 1.1, color: 'rgba(92, 225, 230, 0.22)', dy: 0 },
+        { amp: 10, freq: 0.03, speed: 1.6, color: 'rgba(155, 246, 255, 0.18)', dy: 14 },
+        { amp: 8, freq: 0.018, speed: 0.8, color: 'rgba(50, 197, 210, 0.28)', dy: 28 },
+      ];
+
+      layers.forEach((layer) => {
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 4) {
+          const y = baseH + layer.dy + Math.sin(x * layer.freq + timeSec * layer.speed) * layer.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = layer.color;
+        ctx.fill();
+      });
+    }
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        elapsedInCycle += dt;
+      }
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      if (w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
+        const state = getBreathState();
+        const timeSec = timestamp / 1000;
+
+        if (currentVisualizer === 'lotus') drawZenLotus(w, h, state, timeSec);
+        else if (currentVisualizer === 'box') drawTacticalBox(w, h, state);
+        else if (currentVisualizer === 'ripples') drawWaterRipples(w, h, state, timeSec);
+        else if (currentVisualizer === 'aurora') drawAuroraWave(w, h, state, timeSec);
+
+        phaseLabelEl.textContent = state.label;
+        phaseTimerEl.textContent = state.remaining.toFixed(1) + 's';
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+     * 5. INITIALIZATION ON WINDOW LOAD
+     * ===================================================================== */
+    window.onload = function () {
+      renderTechniques('All');
+      handleHashChange();
+      resizeCanvas();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
